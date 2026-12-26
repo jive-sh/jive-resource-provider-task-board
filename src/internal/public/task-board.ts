@@ -1,5 +1,6 @@
 import { v } from "convex/values";
-import { defineResourceProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-resource-provider";
+import { Option } from "effect";
+import { defineResourceProvider, defineResourceType, segmentedId, type ComponentName, type ProviderComponentApi } from "jive-abstract-resource-provider";
 
 const BOARD = /^[A-Za-z0-9_-]+$/;
 const boardId = segmentedId({ parts: [{ name: "board", allowed: BOARD }], ignoresCase: true, reach: "board" });
@@ -21,9 +22,9 @@ export const taskBoard = defineResourceProvider({
       parent: v.object({}),
       // A board's key is the host's to give, so there is no id to check a grant on before it exists: `create` is refused.
       id: boardId,
-      createdIn: { id: boardId, read: () => null, write: (spec) => spec },
-      listedIn: { id: null, read: () => "everything", write: (parent) => parent },
-      idAfter: () => "unchanged",
+      createdIn: { id: boardId, readId: () => Option.none(), write: (spec) => spec },
+      listedIn: "everything",
+      idAfterChanges: () => "unchanged",
       permissions: ["read", "write"],
       requires: { create: "write", get: "read", list: "read", update: "write", remove: "write" },
       operations: {},
@@ -49,9 +50,9 @@ export const taskBoard = defineResourceProvider({
       changes: v.object({ title: v.optional(v.string()), description: v.optional(v.string()), status: v.optional(v.string()) }),
       parent: v.object({ board: v.string() }),
       id: taskId,
-      createdIn: { id: boardId, read: ({ board }) => boardId.parse(board), write: (spec, { parts }) => ({ ...spec, board: parts["board"]! }) },
-      listedIn: { id: boardId, read: ({ board }) => boardId.parse(board), write: (parent, { parts }) => ({ ...parent, board: parts["board"]! }) },
-      idAfter: () => "unchanged",
+      createdIn: { id: boardId, readId: ({ board }) => boardId.parseId(board), write: (spec, { parts }) => ({ ...spec, board: parts.board }) },
+      listedIn: { id: boardId, readId: ({ board }) => boardId.parseId(board), write: (parent, { parts }) => ({ ...parent, board: parts.board }) },
+      idAfterChanges: () => "unchanged",
       permissions: ["read", "write"],
       requires: { create: "write", get: "read", list: "read", update: "write", remove: "write" },
       operations: {},
@@ -60,4 +61,4 @@ export const taskBoard = defineResourceProvider({
 });
 
 /** The functions a task board connector exposes, as the build checks them. */
-export type TaskBoardComponentApi<Name extends string | undefined = string | undefined> = ProviderComponentApi<typeof taskBoard, Name>;
+export type TaskBoardComponentApi<Name extends ComponentName = ComponentName> = ProviderComponentApi<typeof taskBoard, Name>;
