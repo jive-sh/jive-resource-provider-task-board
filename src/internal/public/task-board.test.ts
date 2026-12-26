@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Option, Result, Schema } from "effect";
-import {
-  extractResourceProviderManifest,
-  ResourceProviderManifestSchema,
-  validateResourceProvider,
-} from "jive-abstract-resource-provider";
+import { extractResourceProviderManifest, ResourceProviderManifestSchema, validateResourceProvider } from "jive-abstract-resource-provider";
 import * as providerModule from "../../index";
 import { taskBoard } from "./task-board";
 

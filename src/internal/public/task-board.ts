@@ -4,7 +4,14 @@ import { defineResourceProvider, defineResourceType, segmentedId, type Component
 
 const BOARD = /^[A-Za-z0-9_-]+$/;
 const boardId = segmentedId({ parts: [{ name: "board", allowed: BOARD }], ignoresCase: true, reach: "board" });
-const taskId = segmentedId({ parts: [{ name: "board", allowed: BOARD }, { name: "key", allowed: /^[A-Za-z0-9_-]+$/ }], ignoresCase: true, reach: "board" });
+const taskId = segmentedId({
+  parts: [
+    { name: "board", allowed: BOARD },
+    { name: "key", allowed: /^[A-Za-z0-9_-]+$/ },
+  ],
+  ignoresCase: true,
+  reach: "board",
+});
 
 /** A task's id is "<board>/<the board's own key>"; a board's id is the board's key. */
 
