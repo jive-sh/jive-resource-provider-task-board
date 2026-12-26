@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { defineProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-connector";
+import { defineResourceProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-resource-provider";
 
 const BOARD = /^[A-Za-z0-9_-]+$/;
 const boardId = segmentedId({ parts: [{ name: "board", allowed: BOARD }], ignoresCase: true, reach: "board" });
@@ -8,7 +8,7 @@ const taskId = segmentedId({ parts: [{ name: "board", allowed: BOARD }, { name: 
 /** A task's id is "<board>/<the board's own key>"; a board's id is the board's key. */
 
 /** A task board: the boards a system holds and the tasks on each. */
-export const taskBoard = defineProvider({
+export const taskBoard = defineResourceProvider({
   kind: "task-board",
   resourceTypes: {
     board: defineResourceType({
