@@ -33,6 +33,10 @@ export const taskBoard = defineResourceProvider({
       listedIn: "everything",
       idAfterChanges: () => "unchanged",
       permissions: ["read", "write"],
+      permissionCapabilities: {
+        read: ["Read board details", "List boards"],
+        write: ["Rename boards", "Delete boards"],
+      },
       requires: { create: "write", get: "read", list: "read", update: "write", remove: "write" },
       operations: {},
     }),
@@ -61,6 +65,10 @@ export const taskBoard = defineResourceProvider({
       listedIn: { id: boardId, readId: ({ board }) => boardId.parseId(board), write: (parent, { parts }) => ({ ...parent, board: parts.board }) },
       idAfterChanges: () => "unchanged",
       permissions: ["read", "write"],
+      permissionCapabilities: {
+        read: ["Read task details, status, and assignee", "List tasks on a board"],
+        write: ["Create tasks on a board", "Update task titles, descriptions, and statuses", "Delete tasks"],
+      },
       requires: { create: "write", get: "read", list: "read", update: "write", remove: "write" },
       operations: {},
     }),

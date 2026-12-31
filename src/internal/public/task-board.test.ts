@@ -46,6 +46,14 @@ test("extractResourceProviderManifest and validateResourceProvider accept taskBo
   ]);
   const published = Schema.encodeSync(ResourceProviderManifestSchema)(manifest);
   expect(Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(published)).toEqual(manifest);
+  expect(manifest.resourceTypes.map(({ name, permissionCapabilities }) => ({ name, permissionCapabilities }))).toEqual([
+    { name: "board", permissionCapabilities: Option.some(taskBoard.resourceTypes.board.permissionCapabilities) },
+    { name: "task", permissionCapabilities: Option.some(taskBoard.resourceTypes.task.permissionCapabilities) },
+  ]);
+  expect(published.resourceTypes.map((type) => ({ name: type.name, permissionCapabilities: Option.fromUndefinedOr(type.permissionCapabilities) }))).toEqual([
+    { name: "board", permissionCapabilities: Option.some(taskBoard.resourceTypes.board.permissionCapabilities) },
+    { name: "task", permissionCapabilities: Option.some(taskBoard.resourceTypes.task.permissionCapabilities) },
+  ]);
 
   const validated = validateResourceProvider({ ...source, provider: taskBoard, exportName: "taskBoard" });
   expect(Result.getOrThrow(validated)).toEqual(manifest);
@@ -91,5 +99,26 @@ describe("what a grant on a board or a task is checked against", () => {
       expect(needed).toEqual(requires);
       expect(operations).toEqual({});
     }
+  });
+
+  test("every resource type declares non-empty permissionCapabilities covering all of its permissions", () => {
+    for (const resourceType of Object.values(taskBoard.resourceTypes)) {
+      const capabilities: Readonly<Record<string, ReadonlyArray<string>>> = resourceType.permissionCapabilities;
+      const entries = Object.entries(capabilities);
+      expect(entries.map(([permission]) => permission)).toEqual([...resourceType.permissions]);
+      for (const [, bullets] of entries) {
+        expect(bullets.length).toBeGreaterThan(0);
+        for (const bullet of bullets) expect(bullet.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    expect(board.permissionCapabilities).toEqual({
+      read: ["Read board details", "List boards"],
+      write: ["Rename boards", "Delete boards"],
+    });
+    expect(task.permissionCapabilities).toEqual({
+      read: ["Read task details, status, and assignee", "List tasks on a board"],
+      write: ["Create tasks on a board", "Update task titles, descriptions, and statuses", "Delete tasks"],
+    });
   });
 });
